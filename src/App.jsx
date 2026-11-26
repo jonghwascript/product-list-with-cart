@@ -1,5 +1,5 @@
 import products from "../data.json";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { flushSync } from "react-dom";
 
 function ProductCard({
@@ -222,7 +222,15 @@ function Cart({ cart, products, onRemoveFromCart, onHandleConfirmOrder }) {
   );
 }
 
-function ConfirmOrder({ cart, products, onStartNewOrder}) {
+function ConfirmOrder({ cart, products, onStartNewOrder, onCloseDialog}) {
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    dialog.showModal();
+  }, []);
+
   const cartItems = Object.entries(cart).map(([name, quantity]) => {
     const product = products.find((p) => p.name === name);
     const price = Number(product?.price ?? 0);
@@ -240,10 +248,11 @@ function ConfirmOrder({ cart, products, onStartNewOrder}) {
 
   return (
     <dialog
+      ref={dialogRef}
       aria-labelledby="order-confirmed-title"
       aria-describedby="order-confirmed-desc"
-      open
-    >
+      onClose={onCloseDialog}
+    >      
       <div className="title">
         <img
           src="/assets/images/icon-order-confirmed.svg"
@@ -286,7 +295,12 @@ function ConfirmOrder({ cart, products, onStartNewOrder}) {
           <strong>{`$${orderTotal.toFixed(2)}`}</strong>
         </p>
 
-        <button type="button" onClick={onStartNewOrder}>Start New Order</button>
+        <button
+          type="button"
+          onClick={onStartNewOrder}
+        >
+          Start New Order
+        </button>
       </div>
     </dialog>
   );
@@ -335,6 +349,10 @@ function App() {
     setCart({});
   }
 
+  function handleCloseDialog(){
+    setOpenConfirmOrder(false);
+  }
+
   return (
     <>
       <main>
@@ -376,6 +394,7 @@ function App() {
           cart={cart}
           products={products}
           onStartNewOrder={handleStartNewOrder}
+          onCloseDialog={handleCloseDialog}
         />
       )}
     </>
