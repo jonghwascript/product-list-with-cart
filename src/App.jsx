@@ -38,68 +38,91 @@ function ProductCard({
         quantity > 0 ? "product-card product-card--selected" : "product-card"
       }
     >
-      <picture>
-        <source
-          media="(min-width: 1024px)"
-          srcSet={desktop}
-        />
-        <source
-          media="(min-width: 768px)"
-          srcSet={tablet}
-        />
-        <img
-          className="product-card__image"
-          src={mobile}
-          alt=""
-        />
-      </picture>
-      <p className="product-card__category">{category}</p>
-      <h2 className="product-card__name">{name}</h2>
-      <p className="product-card__price">
-        ${typeof price === "number" ? price.toFixed(2) : price}
-      </p>
-      {quantity === 0 ? (
-        <button
-          type="button"
-          className="product-card__add-btn"
-          aria-label={`Add to Cart ${name}`}
-          onClick={addQuantity}
-          ref={addToCartRef}
-        >
+      <div className="product-card__media">
+        <picture>
+          <source
+            media="(min-width: 1024px)"
+            srcSet={desktop}
+          />
+          <source
+            media="(min-width: 768px)"
+            srcSet={tablet}
+          />
           <img
-            src="/assets/images/icon-add-to-cart.svg"
+            className="product-card__image"
+            src={mobile}
             alt=""
           />
-          <span>Add to Cart</span>
-        </button>
-      ) : (
-        <div className="product-card__quantity">
+        </picture>
+        {quantity === 0 ? (
           <button
             type="button"
-            className="product-card__quantity-btn"
-            aria-label={`Decrease quantity of ${name}`}
-            onClick={decreaseQuantity}
-          >
-            <img
-              src="/assets/images/icon-decrement-quantity.svg"
-              alt=""
-            />
-          </button>
-          <span className="product-card__quantity-value">{quantity}</span>
-          <button
-            type="button"
-            className="product-card__quantity-btn"
-            aria-label={`Increase quantity of ${name}`}
+            className="product-card__add-btn"
+            aria-label={`Add to Cart ${name}`}
             onClick={addQuantity}
-            ref={incrementRef}
+            ref={addToCartRef}
           >
             <img
-              src="/assets/images/icon-increment-quantity.svg"
+              src="/assets/images/icon-add-to-cart.svg"
               alt=""
             />
+            <span>Add to Cart</span>
           </button>
-        </div>
-      )}
+        ) : (
+          <div className="product-card__quantity">
+            <button
+              type="button"
+              className="product-card__quantity-btn"
+              aria-label={`Decrease quantity of ${name}`}
+              onClick={decreaseQuantity}
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="10"
+                height="2"
+                fill="none"
+                viewBox="0 0 10 2"
+                aria-hidden="true"
+              >
+                <path
+                  fill="currentColor"
+                  d="M0 .375h10v1.25H0V.375Z"
+                />
+              </svg>
+            </button>
+            <span className="product-card__quantity-value">{quantity}</span>
+            <button
+              type="button"
+              className="product-card__quantity-btn"
+              aria-label={`Increase quantity of ${name}`}
+              onClick={addQuantity}
+              ref={incrementRef}
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="10"
+                height="10"
+                fill="none"
+                viewBox="0 0 10 10"
+                aria-hidden="true"
+              >
+                <path
+                  fill="currentColor"
+                  d="M10 4.375H5.625V0h-1.25v4.375H0v1.25h4.375V10h1.25V5.625H10v-1.25Z"
+                />
+              </svg>
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="product-card__info">
+        <p className="product-card__category">{category}</p>
+        <h2 className="product-card__name">{name}</h2>
+        <p className="product-card__price">
+          ${typeof price === "number" ? price.toFixed(2) : price}
+        </p>
+      </div>
     </li>
   );
 }
@@ -145,7 +168,10 @@ function Cart({
 
       {totalQty > 0 ? (
         <>
-          <ul className="cart__list">
+          <ul
+            className="cart__list"
+            role="list"
+          >
             {cartItems.map(({ name, quantity, price, totalPrice }, index) => {
               return (
                 <li
@@ -183,7 +209,7 @@ function Cart({
                       aria-hidden="true"
                     >
                       <path
-                        fill="#CAAFA7"
+                        fill="currentColor"
                         d="M8.375 9.375 5 6 1.625 9.375l-1-1L4 5 .625 1.625l1-1L5 4 8.375.625l1 1L6 5l3.375 3.375-1 1Z"
                       />
                     </svg>
@@ -219,14 +245,16 @@ function Cart({
                 d="M14.25 18.75h-1.875a1.25 1.25 0 0 1-1.25-1.25v-6.875h3.75a2.498 2.498 0 0 0 2.488-2.747 2.594 2.594 0 0 0-2.622-2.253h-.99l-.11-.487C13.283 3.56 11.769 2.5 9.875 2.5a3.762 3.762 0 0 0-3.4 2.179l-.194.417-.54-.072A1.876 1.876 0 0 0 5.5 5a2.5 2.5 0 1 0 0 5v1.25a3.75 3.75 0 0 1 0-7.5h.05a5.019 5.019 0 0 1 4.325-2.5c2.3 0 4.182 1.236 4.845 3.125h.02a3.852 3.852 0 0 1 3.868 3.384 3.75 3.75 0 0 1-3.733 4.116h-2.5V17.5h1.875v1.25Z"
               />
             </svg>
-            This is a{" "}
-            <strong className="cart__notice-highlight">carbon-neutral</strong>{" "}
-            delivery
+            <span>
+              This is a{" "}
+              <strong className="cart__notice-highlight">carbon-neutral</strong>{" "}
+              delivery
+            </span>
           </p>
 
           <button
             type="button"
-            className="cart__confirm-btn"
+            className="cart__confirm-btn primary-btn"
             onClick={onConfirmOrder}
           >
             Confirm Order
@@ -274,7 +302,7 @@ function ConfirmOrder({
           src="/assets/images/icon-order-confirmed.svg"
           alt=""
         />
-        <div>
+        <div className="order-confirm__heading">
           <h2
             id="order-confirmed-title"
             className="order-confirm__title"
@@ -290,27 +318,30 @@ function ConfirmOrder({
         </div>
       </div>
 
-      <div className="order-confirm__body">
-        <ul className="order-confirm__list">
+      <div className="order-confirm__summary">
+        <ul
+          className="order-confirm__list"
+          role="list"
+        >
           {cartItems.map(({ name, quantity, price, totalPrice, thumbnail }) => {
             return (
               <li
                 className="order-confirm__item"
                 key={name}
               >
+                <img
+                  className="order-confirm__item-thumbnail"
+                  src={thumbnail}
+                  alt=""
+                />
                 <div className="order-confirm__item-info">
-                  <img
-                    className="order-confirm__item-thumbnail"
-                    src={thumbnail}
-                    alt=""
-                  />
                   <h3 className="order-confirm__item-name">{name}</h3>
                   <p className="order-confirm__item-pricing">
                     <span className="order-confirm__item-qty">{quantity}x</span>
                     <span className="order-confirm__item-unit-price">{`@ $${price.toFixed(2)}`}</span>
                   </p>
-                  <strong className="order-confirm__item-total-price">{`$${totalPrice.toFixed(2)}`}</strong>
                 </div>
+                <strong className="order-confirm__item-total-price">{`$${totalPrice.toFixed(2)}`}</strong>
               </li>
             );
           })}
@@ -320,15 +351,15 @@ function ConfirmOrder({
           <span className="order-confirm__total-label">Order Total</span>
           <strong className="order-confirm__total-value">{`$${orderTotal.toFixed(2)}`}</strong>
         </p>
-
-        <button
-          type="button"
-          className="order-confirm__new-order-btn"
-          onClick={onStartNewOrder}
-        >
-          Start New Order
-        </button>
       </div>
+
+      <button
+        type="button"
+        className="order-confirm__new-order-btn primary-btn"
+        onClick={onStartNewOrder}
+      >
+        Start New Order
+      </button>
     </dialog>
   );
 }
@@ -401,17 +432,19 @@ function App() {
 
   return (
     <>
-      <main>
+      <main className="page">
         <h1
+          className="page__title"
           ref={mainHeadingRef}
           tabIndex={-1}
         >
           Desserts
         </h1>
-        <ul className="product-list">
+        <ul
+          className="product-list"
+          role="list"
+        >
           {products.map((item) => {
-            // 2. 반복 렌더링 시 고유한 key prop이 필수입니다.
-            // 3. {...item} 스프레드 연산자를 사용해 props를 한 번에 넘길 수 있습니다.
             return (
               <ProductCard
                 key={item.name}
@@ -430,7 +463,6 @@ function App() {
           onRemoveFromCart={handleRemoveFromCart}
           onConfirmOrder={handleConfirmOrder}
         />
-        <p>{products.length} products loaded. Start building here!</p>
       </main>
 
       <footer className="attribution">
@@ -438,7 +470,7 @@ function App() {
         <a href="https://www.frontendmentor.io?ref=challenge">
           Frontend Mentor
         </a>
-        . Coded by <a href="#">Your Name Here</a>.
+        . Coded by <a href="https://www.frontendmentor.io/profile/jonghwascript">jonghwascript</a>.
       </footer>
 
       {isOpenConfirmOrder && (
