@@ -33,7 +33,11 @@ function ProductCard({
   }
 
   return (
-    <li className="productItem">
+    <li
+      className={
+        quantity > 0 ? "product-card product-card--selected" : "product-card"
+      }
+    >
       <picture>
         <source
           media="(min-width: 1024px)"
@@ -44,18 +48,20 @@ function ProductCard({
           srcSet={tablet}
         />
         <img
+          className="product-card__image"
           src={mobile}
           alt=""
         />
       </picture>
-      <p className="category">{category}</p>
-      <h2 className="name">{name}</h2>
-      <p className="price">
+      <p className="product-card__category">{category}</p>
+      <h2 className="product-card__name">{name}</h2>
+      <p className="product-card__price">
         ${typeof price === "number" ? price.toFixed(2) : price}
       </p>
       {quantity === 0 ? (
         <button
           type="button"
+          className="product-card__add-btn"
           aria-label={`Add to Cart ${name}`}
           onClick={addQuantity}
           ref={addToCartRef}
@@ -67,9 +73,10 @@ function ProductCard({
           <span>Add to Cart</span>
         </button>
       ) : (
-        <div className="quantity-controls">
+        <div className="product-card__quantity">
           <button
             type="button"
+            className="product-card__quantity-btn"
             aria-label={`Decrease quantity of ${name}`}
             onClick={decreaseQuantity}
           >
@@ -78,9 +85,10 @@ function ProductCard({
               alt=""
             />
           </button>
-          <span className="quantity">{quantity}</span>
+          <span className="product-card__quantity-value">{quantity}</span>
           <button
             type="button"
+            className="product-card__quantity-btn"
             aria-label={`Increase quantity of ${name}`}
             onClick={addQuantity}
             ref={incrementRef}
@@ -234,7 +242,7 @@ function Cart({ cart, products, onRemoveFromCart, onHandleConfirmOrder }) {
           </button>
         </>
       ) : (
-        <div className="cart__empty-inner">
+        <div className="cart__empty">
           <img
             className="cart__empty-icon"
             src="/assets/images/illustration-empty-cart.svg"
@@ -273,55 +281,68 @@ function ConfirmOrder({ cart, products, onStartNewOrder, onCloseDialog}) {
 
   return (
     <dialog
+      className="order-confirm"
       ref={dialogRef}
       aria-labelledby="order-confirmed-title"
       aria-describedby="order-confirmed-desc"
       onClose={onCloseDialog}
-    >      
-      <div className="title">
+    >
+      <div className="order-confirm__header">
         <img
+          className="order-confirm__icon"
           src="/assets/images/icon-order-confirmed.svg"
           alt=""
         />
         <div>
-          <h2 id="order-confirmed-title">Order Confirmed</h2>
-          <p id="order-confirmed-desc">We hope you enjoy your food!</p>
+          <h2
+            id="order-confirmed-title"
+            className="order-confirm__title"
+          >
+            Order Confirmed
+          </h2>
+          <p
+            id="order-confirmed-desc"
+            className="order-confirm__desc"
+          >
+            We hope you enjoy your food!
+          </p>
         </div>
       </div>
 
-      <div className="body">
-        <ul className="cart__list">
+      <div className="order-confirm__body">
+        <ul className="order-confirm__list">
           {cartItems.map(({ name, quantity, price, totalPrice, thumbnail }) => {
             return (
               <li
-                className="cart__item"
+                className="order-confirm__item"
                 key={name}
               >
-                <div className="cart__item-info">
+                <div className="order-confirm__item-info">
                   <img
-                    className="cart_item__thumbnail"
+                    className="order-confirm__item-thumbnail"
                     src={thumbnail}
                     alt=""
                   />
-                  <h3 className="cart__item-name">{name}</h3>
-                  <p className="cart__item-pricing">
-                    <span className="cart__item-qty">{quantity}x</span>
-                    <span className="cart__item-unit-price">{`@ $${price.toFixed(2)}`}</span>
+                  <h3 className="order-confirm__item-name">{name}</h3>
+                  <p className="order-confirm__item-pricing">
+                    <span className="order-confirm__item-qty">{quantity}x</span>
+                    <span className="order-confirm__item-unit-price">{`@ $${price.toFixed(2)}`}</span>
                   </p>
-                  <strong className="cart__item-total-price">{`$${totalPrice.toFixed(2)}`}</strong>
+                  <strong className="order-confirm__item-total-price">{`$${totalPrice.toFixed(2)}`}</strong>
                 </div>
               </li>
             );
           })}
         </ul>
 
-        <p className="cart__total">
-          <span>Order Total</span>
-          <strong>{`$${orderTotal.toFixed(2)}`}</strong>
+        <p className="order-confirm__total">
+          <span className="order-confirm__total-label">Order Total</span>
+          <strong className="order-confirm__total-value">{`$${orderTotal.toFixed(2)}`}</strong>
         </p>
 
         <button
           type="button"
+          className="order-confirm__new-order-btn"
           onClick={onStartNewOrder}
         >
           Start New Order
@@ -391,7 +412,7 @@ function App() {
         >
           Desserts
         </h1>
-        <ul className="productList">
+        <ul className="product-list">
           {products.map((item) => {
             // 2. 반복 렌더링 시 고유한 key prop이 필수입니다.
             // 3. {...item} 스프레드 연산자를 사용해 props를 한 번에 넘길 수 있습니다.
