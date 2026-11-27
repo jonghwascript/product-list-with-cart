@@ -104,7 +104,13 @@ function ProductCard({
   );
 }
 
-function Cart({ cart, products, onRemoveFromCart, onHandleConfirmOrder }) {
+function Cart({
+  cartItems,
+  totalQty,
+  orderTotal,
+  onRemoveFromCart,
+  onConfirmOrder,
+}) {
   const headingRef = useRef(null);
   const removeButtonsRef = useRef({});
 
@@ -122,21 +128,6 @@ function Cart({ cart, products, onRemoveFromCart, onHandleConfirmOrder }) {
       headingRef.current.focus();
     }
   }
-
-  const totalQty = Object.values(cart).reduce((sum, item) => sum + item, 0);
-  const cartItems = Object.entries(cart).map(([name, quantity]) => {
-    const product = products.find((p) => p.name === name);
-    const price = Number(product?.price ?? 0);
-
-    return {
-      name,
-      quantity,
-      price,
-      totalPrice: quantity * price,
-    };
-  });
-
-  const orderTotal = cartItems.reduce((sum, item) => sum + item.totalPrice, 0);
 
   return (
     <aside
@@ -236,7 +227,7 @@ function Cart({ cart, products, onRemoveFromCart, onHandleConfirmOrder }) {
           <button
             type="button"
             className="cart__confirm-btn"
-            onClick={onHandleConfirmOrder}
+            onClick={onConfirmOrder}
           >
             Confirm Order
           </button>
@@ -255,7 +246,12 @@ function Cart({ cart, products, onRemoveFromCart, onHandleConfirmOrder }) {
   );
 }
 
-function ConfirmOrder({ cart, products, onStartNewOrder, onCloseDialog}) {
+function ConfirmOrder({
+  cartItems,
+  orderTotal,
+  onStartNewOrder,
+  onCloseDialog,
+}) {
   const dialogRef = useRef(null);
 
   useEffect(() => {
@@ -263,21 +259,6 @@ function ConfirmOrder({ cart, products, onStartNewOrder, onCloseDialog}) {
     if (!dialog) return;
     dialog.showModal();
   }, []);
-
-  const cartItems = Object.entries(cart).map(([name, quantity]) => {
-    const product = products.find((p) => p.name === name);
-    const price = Number(product?.price ?? 0);
-
-    return {
-      name,
-      quantity,
-      price,
-      totalPrice: quantity * price,
-      thumbnail: product.image.thumbnail,
-    };
-  });
-
-  const orderTotal = cartItems.reduce((sum, item) => sum + item.totalPrice, 0);
 
   return (
     <dialog
@@ -354,8 +335,23 @@ function ConfirmOrder({ cart, products, onStartNewOrder, onCloseDialog}) {
 
 function App() {
   const [cart, setCart] = useState({});
-  const [isOpenConfirmOrder, setOpenConfirmOrder] = useState(false);
+  const [isOpenConfirmOrder, setIsOpenConfirmOrder] = useState(false);
   const mainHeadingRef = useRef(null);
+
+  const cartItems = Object.entries(cart).map(([name, quantity]) => {
+    const product = products.find((p) => p.name === name);
+    const price = Number(product?.price ?? 0);
+
+    return {
+      name,
+      quantity,
+      price,
+      totalPrice: quantity * price,
+      thumbnail: product?.image.thumbnail,
+    };
+  });
+  const totalQty = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  const orderTotal = cartItems.reduce((sum, item) => sum + item.totalPrice, 0);
 
   function handleAddToCart(itemName) {
     setCart({ ...cart, [itemName]: (cart[itemName] || 0) + 1 });
@@ -388,19 +384,19 @@ function App() {
   }
 
   function handleConfirmOrder() {
-    setOpenConfirmOrder(true);
+    setIsOpenConfirmOrder(true);
   }
 
   function handleStartNewOrder() {
     flushSync(() => {
-      setOpenConfirmOrder(false);
+      setIsOpenConfirmOrder(false);
       setCart({});
     });
     mainHeadingRef.current.focus();
   }
 
-  function handleCloseDialog(){
-    setOpenConfirmOrder(false);
+  function handleCloseDialog() {
+    setIsOpenConfirmOrder(false);
   }
 
   return (
@@ -428,10 +424,11 @@ function App() {
           })}
         </ul>
         <Cart
-          cart={cart}
-          products={products}
+          cartItems={cartItems}
+          totalQty={totalQty}
+          orderTotal={orderTotal}
           onRemoveFromCart={handleRemoveFromCart}
-          onHandleConfirmOrder={handleConfirmOrder}
+          onConfirmOrder={handleConfirmOrder}
         />
         <p>{products.length} products loaded. Start building here!</p>
       </main>
@@ -446,8 +443,8 @@ function App() {
 
       {isOpenConfirmOrder && (
         <ConfirmOrder
-          cart={cart}
-          products={products}
+          cartItems={cartItems}
+          orderTotal={orderTotal}
           onStartNewOrder={handleStartNewOrder}
           onCloseDialog={handleCloseDialog}
         />
