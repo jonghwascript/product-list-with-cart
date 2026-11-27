@@ -588,5 +588,9 @@ body {
   outline-color: var(--color-white);
 }
 
-.attribution { font-size: 0.6875rem; text-align: center; }
+.attribution {
+  padding: 0 var(--space-300) var(--space-300);
+  font-size: 0.6875rem;
+  text-align: center;
+}
 .attribution a { color: hsl(228, 45%, 44%); }
