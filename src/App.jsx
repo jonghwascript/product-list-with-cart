@@ -97,7 +97,24 @@ function ProductCard({
 }
 
 function Cart({ cart, products, onRemoveFromCart, onHandleConfirmOrder }) {
-  // console.log(cart);
+  const headingRef = useRef(null);
+  const removeButtonsRef = useRef({});
+
+  function handleRemove(name, index) {
+    const nextName = cartItems[index + 1]?.name ?? cartItems[index - 1]?.name;
+
+    flushSync(() => {
+      onRemoveFromCart(name);
+    });
+
+    const nextButton = removeButtonsRef.current[nextName];
+    if (nextButton) {
+      nextButton.focus();
+    } else {
+      headingRef.current.focus();
+    }
+  }
+
   const totalQty = Object.values(cart).reduce((sum, item) => sum + item, 0);
   const cartItems = Object.entries(cart).map(([name, quantity]) => {
     const product = products.find((p) => p.name === name);
@@ -121,6 +138,8 @@ function Cart({ cart, products, onRemoveFromCart, onHandleConfirmOrder }) {
       <h2
         id="cart-heading"
         className="cart__title"
+        ref={headingRef}
+        tabIndex={-1}
       >
         {`Your Cart (${totalQty})`}
       </h2>
@@ -128,7 +147,7 @@ function Cart({ cart, products, onRemoveFromCart, onHandleConfirmOrder }) {
       {totalQty > 0 ? (
         <>
           <ul className="cart__list">
-            {cartItems.map(({ name, quantity, price, totalPrice }) => {
+            {cartItems.map(({ name, quantity, price, totalPrice }, index) => {
               return (
                 <li
                   className="cart__item"
@@ -146,7 +165,13 @@ function Cart({ cart, products, onRemoveFromCart, onHandleConfirmOrder }) {
                   <button
                     type="button"
                     className="cart__remove-btn"
-                    onClick={() => onRemoveFromCart(name)}
+                    onClick={() => handleRemove(name, index)}
+                    ref={(button) => {
+                      removeButtonsRef.current[name] = button;
+                      return () => {
+                        delete removeButtonsRef.current[name];
+                      };
+                    }}
                     aria-label={`Remove ${name} from cart`}
                   >
                     <svg
@@ -309,6 +334,7 @@ function ConfirmOrder({ cart, products, onStartNewOrder, onCloseDialog}) {
 function App() {
   const [cart, setCart] = useState({});
   const [isOpenConfirmOrder, setOpenConfirmOrder] = useState(false);
+  const mainHeadingRef = useRef(null);
 
   function handleAddToCart(itemName) {
     setCart({ ...cart, [itemName]: (cart[itemName] || 0) + 1 });
@@ -345,8 +371,11 @@ function App() {
   }
 
   function handleStartNewOrder() {
-    setOpenConfirmOrder(false);
-    setCart({});
+    flushSync(() => {
+      setOpenConfirmOrder(false);
+      setCart({});
+    });
+    mainHeadingRef.current.focus();
   }
 
   function handleCloseDialog(){
@@ -356,7 +385,12 @@ function App() {
   return (
     <>
       <main>
-        <h1>Desserts</h1>
+        <h1
+          ref={mainHeadingRef}
+          tabIndex={-1}
+        >
+          Desserts
+        </h1>
         <ul className="productList">
           {products.map((item) => {
             // 2. 반복 렌더링 시 고유한 key prop이 필수입니다.
