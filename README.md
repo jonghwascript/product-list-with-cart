@@ -1,24 +1,29 @@
-# Frontend Mentor - Product list with cart
+# Frontend Mentor - Product list with cart solution
 
-![Design preview for the Product list with cart coding challenge](./preview.jpg)
+This is a solution to the [Product list with cart challenge on Frontend Mentor](https://www.frontendmentor.io/challenges/product-list-with-cart-5MmqLVAp_d). Frontend Mentor challenges help you improve your coding skills by building realistic projects.
 
-## Welcome! 👋
+This was my first React project. I built it step by step to learn React, from components and props to state, refs and effects, and then styled it with plain CSS.
 
-Thanks for checking out this front-end coding challenge.
+## Table of contents
 
-[Frontend Mentor](https://www.frontendmentor.io) challenges help you improve your coding skills by building realistic projects.
+- [Overview](#overview)
+  - [The challenge](#the-challenge)
+  - [Screenshot](#screenshot)
+  - [Links](#links)
+  - [Run locally](#run-locally)
+- [My process](#my-process)
+  - [Built with](#built-with)
+  - [What I learned](#what-i-learned)
+  - [Continued development](#continued-development)
+  - [Useful resources](#useful-resources)
+  - [AI Collaboration](#ai-collaboration)
+- [Author](#author)
 
-**To do this challenge, you need a good understanding of HTML, CSS and JavaScript.**
+## Overview
 
-## The challenge
+### The challenge
 
-Your challenge is to build out this product list project that includes a functional cart and get it looking as close to the design as possible.
-
-You can use any tools you like to help you complete the challenge. So, if you have something you'd like to practice, feel free to give it a go.
-
-We provide the data for the products in a local `data.json` file. So you can use that to populate the UI dynamically if you choose.
-
-Your users should be able to: 
+Users should be able to:
 
 - Add items to the cart and remove them
 - Increase/decrease the number of items in the cart
@@ -27,87 +32,165 @@ Your users should be able to:
 - View the optimal layout for the interface depending on their device's screen size
 - See hover and focus states for all interactive elements on the page
 
-### Want some support on the challenge? 
+### Screenshot
 
-[Join our community](https://www.frontendmentor.io/community) and ask questions in the **#help** channel.
+![Desktop view with three products in the cart](./screenshot.jpg)
 
-## Where to find everything
+### Links
 
-Your task is to build out the project to the designs inside the `/design` folder. You will find both a mobile and a desktop version of the design. 
+- Challenge URL: [Product list with cart on Frontend Mentor](https://www.frontendmentor.io/challenges/product-list-with-cart-5MmqLVAp_d)
+- Solution URL: [github.com/jonghwascript/product-list-with-cart](https://github.com/jonghwascript/product-list-with-cart)
+- Live Site URL: [jonghwascript.github.io/product-list-with-cart](https://jonghwascript.github.io/product-list-with-cart/)
 
-The designs are in JPG static format. Using JPGs will mean that you'll need to use your best judgment for styles such as `font-size`, `padding` and `margin`. 
+### Run locally
 
-If you would like the Figma design file to gain experience using professional tools and build more accurate projects faster, you can [subscribe as a PRO member](https://www.frontendmentor.io/pro).
+```bash
+npm install
+npm run dev     # start the dev server
+npm run lint    # check the code with ESLint
+npm run build   # build for production
+```
 
-All the required assets for this project are in the `/assets` folder. The images are already exported for the correct screen size and optimized.
+## My process
 
-We also include variable and static font files for the required fonts for this project. You can choose to either link to Google Fonts or use the local font files to host the fonts yourself. Note that we've removed the static font files for the font weights that aren't needed for this project.
+### Built with
 
-There is also a `style-guide.md` file containing the information you'll need, such as color palette and fonts.
+- Semantic HTML5 markup
+- CSS custom properties (design tokens)
+- Flexbox and CSS Grid
+- Mobile-first workflow
+- BEM naming for class names
+- [React 19](https://react.dev/) - JS library
+- [Vite](https://vite.dev/) - Dev server and build tool
+- Native `<dialog>` element for the modal
 
-## Using AI coding assistants
+### What I learned
 
-We've included two files to help you if you're using AI coding assistants (like Claude, GitHub Copilot, Cursor, etc.) while working on this challenge:
+#### 1. Keep state in one place and derive the rest
 
-- `AGENTS.md` - Contains detailed instructions for AI assistants on how to help you with this challenge. It's tailored to this challenge's difficulty level, so the AI will provide guidance appropriate to your learning stage—offering more support for beginner challenges and encouraging more independence on advanced ones.
-- `CLAUDE.md` - A pointer file that directs Claude-based tools to the AGENTS.md instructions.
+The cart is a single object in `App`: `{ "Product name": quantity }`. The list of cart items, the total count and the order total are not stored in state. They are calculated from `cart` on every render, so they can never get out of sync.
 
-**How to use them:** You don't need to do anything! These files are automatically detected by most AI coding tools. The AI will read them and adjust its behavior to be a better learning partner—guiding you toward solutions rather than just giving you the answers.
+```jsx
+const [cart, setCart] = useState({});
 
-**Note:** These files are designed to help you *learn*, not to do the work for you. The AI is instructed to ask questions, give hints, and explain concepts rather than writing complete solutions.
+const cartItems = Object.entries(cart).map(([name, quantity]) => {
+  const product = products.find((p) => p.name === name);
+  const price = Number(product?.price ?? 0);
+  return { name, quantity, price, totalPrice: quantity * price };
+});
+const totalQty = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+const orderTotal = cartItems.reduce((sum, item) => sum + item.totalPrice, 0);
+```
 
-## Building your project
+At first, `Cart` and `ConfirmOrder` each did this calculation. I moved it up to `App` so it runs once and the children only receive the results.
 
-Feel free to use any workflow that you feel comfortable with. Below is a suggested process, but do not feel like you need to follow these steps:
+I also learned to update objects immutably (`{ ...prev, [name]: next }`), and that `setX` only schedules the next render. Inside the current render the old value stays the same, like a snapshot.
 
-1. Initialize your project as a public repository on [GitHub](https://github.com/). Creating a repo will make it easier to share your code with the community if you need help. If you're not sure how to do this, [have a read-through of this Try Git resource](https://try.github.io/).
-2. Configure your repository to publish your code to a web address. This will also be useful if you need some help during a challenge as you can share the URL for your project with your repo URL. There are a number of ways to do this, and we provide some recommendations below.
-3. Look through the designs to start planning out how you'll tackle the project. This step is crucial to help you think ahead for CSS classes to create reusable styles.
-4. Before adding any styles, structure your content with HTML. Writing your HTML first can help focus your attention on creating well-structured content.
-5. Write out the base styles for your project, including general content styles, such as `font-family` and `font-size`.
-6. Start adding styles to the top of the page and work down. Only move on to the next section once you're happy you've completed the area you're working on.
+#### 2. A real modal with `useEffect` and `showModal()`
 
-## Deploying your project
+The `open` attribute only shows a `<dialog>` in place. To get a real modal (focus trap, backdrop, Esc to close), you need to call `showModal()`. During render the DOM element does not exist yet, so the call goes in `useEffect`, which runs after React has updated the DOM.
 
-As mentioned above, there are many ways to host your project for free. Our recommended hosts are:
+```jsx
+useEffect(() => {
+  dialogRef.current?.showModal();
+}, []);
 
-- [GitHub Pages](https://pages.github.com/)
-- [Vercel](https://vercel.com/)
-- [Netlify](https://www.netlify.com/)
+<dialog ref={dialogRef} onClose={onCloseDialog}>
+```
 
-You can host your site using one of these solutions or any of our other trusted providers. [Read more about our recommended and trusted hosts](https://www.frontendmentor.io/guides/hosting-your-solution).
+Pressing Esc closes the dialog in the browser, but React state would still say "open". Listening to `onClose` keeps the two in sync.
 
-## Create a custom `README.md`
+#### 3. Managing focus for keyboard users
 
-We strongly recommend overwriting this `README.md` with a custom one. We've provided a template inside the [`README-template.md`](./README-template.md) file in this starter code.
+When the focused element disappears, focus falls back to `<body>` and keyboard users lose their place. I checked this with `document.activeElement` in the console and then moved focus on purpose:
 
-The template provides a guide for what to add. A custom `README` will help you explain your project and reflect on your learnings. Please feel free to edit our template as much as you like.
+- Quantity reaches 0 → focus moves back to "Add to Cart"
+- An item is removed from the cart → focus moves to the next item's remove button, then the previous one, then the cart heading
+- "Start New Order" → focus moves to the page heading
 
-Once you've added your information to the template, delete this file and rename the `README-template.md` file to `README.md`. That will make it show up as your repository's README file.
+There are many remove buttons, so I kept them in a ref object with a ref callback. The cleanup function removes a button from the object when it leaves the DOM.
 
-## Submitting your solution
+```jsx
+function handleRemove(name, index) {
+  // Decide where focus goes *before* the item is removed
+  const nextName = cartItems[index + 1]?.name ?? cartItems[index - 1]?.name;
 
-Submit your solution on the platform for the rest of the community to see. Follow our ["Complete guide to submitting solutions"](https://www.frontendmentor.io/guides/how-to-submit-solutions) for tips on how to do this.
+  flushSync(() => onRemoveFromCart(name)); // update the DOM right now
 
-Remember, if you're looking for feedback on your solution, be sure to ask questions when submitting it. The more specific and detailed you are with your questions, the higher the chance you'll get valuable feedback from the community.
+  const nextButton = removeButtonsRef.current[nextName];
+  if (nextButton) nextButton.focus();
+  else headingRef.current.focus(); // the heading has tabIndex={-1}
+}
 
-## Sharing your solution
+<button
+  ref={(button) => {
+    removeButtonsRef.current[name] = button;
+    return () => {
+      delete removeButtonsRef.current[name];
+    };
+  }}
+>
+```
 
-There are multiple places you can share your solution:
+I also learned that an inline ref callback runs again on every render (cleanup, then setup). That is fine as long as running it again gives the same result.
 
-1. Share your solution page in the **#finished-projects** channel of our [community](https://www.frontendmentor.io/community). 
-2. Share on [X (formerly Twitter)](https://x.com/frontendmentor) and mention **@frontendmentor**, including the repo and live URLs in your post. We'd love to take a look at what you've built and help share it around.
-3. Share your solution on [LinkedIn](https://www.linkedin.com/company/frontend-mentor/).
-4. Blog about your experience building your project. Writing about your workflow, technical choices, and talking through your code is a brilliant way to reinforce what you've learned. Great platforms to write on are [dev.to](https://dev.to/), [Hashnode](https://hashnode.com/), and [CodeNewbie](https://community.codenewbie.org/).
+#### 4. Choosing breakpoints by doing the math
 
-We provide templates to help you share your solution once you've submitted it on the platform. Please do edit them and include specific questions when you're looking for feedback. 
+At 1024px, with the cart beside the list, three columns would make each card only 160px wide:
 
-The more specific you are with your questions the more likely it is that another member of the community will give you feedback.
+```
+1024 − 80 (padding) − 32 (gap) − 384 (cart) = 528px for the products
+3 columns: (528 − 48) / 3 = 160px
+2 columns: (528 − 24) / 2 = 252px  ← almost the same as the desktop design (250.67px)
+```
 
-## Got feedback for us?
+So the layout uses 1 column on mobile, 3 on tablet, 2 from 1024px (cart on the right) and 3 again from 1200px. `grid-template-areas` made the layout easy to read:
 
-We love receiving feedback! We're always looking to improve our challenges and our platform. So if you have anything you'd like to mention, please email hi[at]frontendmentor[dot]io.
+```css
+@media (min-width: 64rem) {
+  .page {
+    grid-template-areas:
+      "title cart"
+      "list  cart";
+    grid-template-columns: 1fr 24rem;
+  }
+}
+```
 
-This challenge is completely free. Please share it with anyone who will find it useful for practice.
+#### 5. CSS details I want to remember
 
-**Have fun building!** 🚀
+- **Visual order should match DOM order.** I moved the "Add to Cart" button into the markup right after the image instead of reordering it with CSS, so the Tab order matches what you see.
+- **Avoid layout shift.** The product image always has a `2px solid transparent` border, and the selected state only changes its color.
+- **Only set `display` on an open dialog.** `.order-confirm { display: flex }` would override the browser's `display: none` for a closed dialog, so I used `.order-confirm[open]`.
+- **Ellipsis inside flex needs `min-width: 0`.** Flex items don't shrink below their content by default.
+- **Inline SVG + `currentColor`.** Icons loaded with `<img>` can't be recolored. Inline SVG with `fill="currentColor"` follows the button's `color` on hover.
+- **`@media (hover: hover)` and `:focus-visible`.** Hover styles only on devices that can hover, and focus rings only for keyboard navigation, with enough contrast against every background.
+
+#### 6. Naming with BEM
+
+Blocks: `product-list`, `product-card` (with a `--selected` modifier), `cart`, `order-confirm`, and `primary-btn`, which is mixed into both the "Confirm Order" and "Start New Order" buttons. Giving the modal its own block, instead of reusing `cart__` classes, means changing one won't break the other.
+
+### Continued development
+
+- **`useEffect`**: I understand the basic pattern (sync with the DOM after render, dependency arrays, cleanup), but I want more practice deciding when an effect is really needed.
+- **Focus management**: I want to keep testing with a keyboard and a screen reader, and compare different choices. For example, after "Start New Order", is the page heading or the cart heading the better place for focus?
+- **Data validation**: decide how much to trust `data.json` (for example, checking that `price` is a number).
+- **Small refactors**: a shared helper for formatting prices like `$0.00`, which is repeated in several places.
+
+### Useful resources
+
+- [React docs - Manipulating the DOM with Refs](https://react.dev/learn/manipulating-the-dom-with-refs#how-to-manage-a-list-of-refs-using-a-ref-callback) - The ref callback pattern I used for the list of remove buttons.
+- [React docs - Synchronizing with Effects](https://react.dev/learn/synchronizing-with-effects) - Helped me understand when `useEffect` runs and why StrictMode runs it twice in development.
+- [MDN - `<dialog>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog) - The difference between the `open` attribute and `showModal()`.
+
+### AI Collaboration
+
+I used **Claude (Claude Code)** as a React mentor throughout the project.
+
+- **How I used it**: Claude explained concepts with the "why", asked me to predict before trying things, and suggested experiments (temporary `console.log`, checking `document.activeElement`). For many steps I asked it to make the edits one small piece at a time, then checked each piece in the browser before moving on. It also helped me collect design values from Figma, plan the CSS steps and write commit messages.
+- **What worked well**: Breaking big tasks (focus management, BEM, CSS) into small steps that I could verify. The "predict → experiment → compare" habit helped me understand things like ref callbacks running on every render.
+- **What didn't**: A horizontal scrollbar appeared during development and looked like a CSS bug. A hard refresh fixed it, because Vite's hot reload had kept some old state. Now I refresh first before debugging.
+
+## Author
+
+- Frontend Mentor - [@jonghwascript](https://www.frontendmentor.io/profile/jonghwascript)
