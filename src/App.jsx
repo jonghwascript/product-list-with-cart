@@ -63,7 +63,7 @@ function ProductCard({
             ref={addToCartRef}
           >
             <img
-              src="/assets/images/icon-add-to-cart.svg"
+              src={`${import.meta.env.BASE_URL}assets/images/icon-add-to-cart.svg`}
               alt=""
             />
             <span>Add to Cart</span>
@@ -264,7 +264,7 @@ function Cart({
         <div className="cart__empty">
           <img
             className="cart__empty-icon"
-            src="/assets/images/illustration-empty-cart.svg"
+            src={`${import.meta.env.BASE_URL}assets/images/illustration-empty-cart.svg`}
             alt=""
           />
           <p className="cart__empty-text">Your added items will appear here</p>
@@ -299,7 +299,7 @@ function ConfirmOrder({
       <div className="order-confirm__header">
         <img
           className="order-confirm__icon"
-          src="/assets/images/icon-order-confirmed.svg"
+          src={`${import.meta.env.BASE_URL}assets/images/icon-order-confirmed.svg`}
           alt=""
         />
         <div className="order-confirm__heading">
